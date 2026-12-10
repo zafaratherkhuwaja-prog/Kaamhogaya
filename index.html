@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>KaamHoGaya</title>
+<meta name="x-note" content="KaamHoGaya is a household task app for Pakistani families. Orderers post works, doers quote a price, do the work with a live camera photo, and get paid with proof. Dark black, yellow and red look, English and Urdu. Similar to a family chores and payments tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090B;--card:#141418;--tx:#F4F4F5;--mut:#a1a1aa;--y:#FACC15;--r:#DC2626;--g:#22c55e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+:root[data-theme=light]{--bg:#F7F7F2;--card:#fff;--tx:#18181B;--mut:#52525b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px system-ui,sans-serif;padding-bottom:90px}
+body.ur{font-family:'Noto Nastaliq Urdu',serif;line-height:2}
+main{max-width:520px;margin:auto;padding:14px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0;border:1px solid #8883}
+button,.btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;background:var(--y);color:#09090B;font:700 17px inherit;margin:8px 0;cursor:pointer;text-align:center}
+button.s{background:#8883;color:var(--tx)}button.d{background:var(--r);color:#fff}
+input,select,textarea{width:100%;padding:14px;margin:6px 0;border-radius:12px;border:1px solid #8886;background:var(--bg);color:var(--tx);font:inherit}
+h1,h2{margin:6px 0}.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;background:#8883}
+.Critical{background:var(--r);color:#fff}.Urgent{background:var(--y);color:#09090B}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid #8883;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{margin:0;border-radius:0;background:none;color:var(--tx);font-size:14px;padding:14px 4px}nav button.on{color:var(--y)}
+img.p{width:100%;border-radius:12px;margin:6px 0}.row{display:flex;gap:8px}.row>*{flex:1}.mut{color:var(--mut);font-size:14px}
+.badge{background:var(--r);color:#fff;border-radius:99px;padding:0 7px;font-size:12px}
+#alarm{position:fixed;inset:0;background:var(--r);color:#fff;z-index:9;display:flex;flex-direction:column;justify-content:center;padding:24px;text-align:center}
+#alarm button{background:#fff;color:var(--r)}
+</style></head><body>
+<main id="app"></main><div id="ov"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyDLqDvJm7umbvvZ1TtId1S6VT58NqZloK4",authDomain:"kaamhogaya-9ec6a.firebaseapp.com",projectId:"kaamhogaya-9ec6a",storageBucket:"kaamhogaya-9ec6a.firebasestorage.app",messagingSenderId:"218056971216",appId:"1:218056971216:web:c17416bf4e25ace9afdfd5"});
+const fa=firebase.auth(),fs=firebase.firestore(),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const dbw={doc:p=>({set:d=>fs.doc(p).set(d),get:()=>fs.doc(p).get(),delete:()=>fs.doc(p).delete()}),collection:c=>({onSnapshot:cb=>{const go=()=>fs.collection(c).onSnapshot(cb,e=>setTimeout(go,2500));go()}})};
+window.claude={use:async k=>{if(k==='user'){const u=fa.currentUser||(await fa.signInAnonymously()).user;return{id:async()=>u.uid}}return dbw}};
+</script>
+<script>
+const L={en:{ask:"Ask",new:"New Work",home:"Works",bell:"Bell",acc:"Hisaab",set:"Settings",in:"Sign In",up:"Sign Up",out:"Sign Out",name:"Full name",email:"Contact email",wa:"WhatsApp +92...",user:"Username",pass:"Password (4 numbers)",role:"Role",code:"Family invite code (leave empty to set up your family)",orderer:"Orderer / کام کروانے والے",doer:"Doer / کام کرنے والے",title:"What is the work?",type:"Type",pri:"Priority",due:"Due date and time",rep:"Repeat",photo:"Take live photo",fee:"Work Fee (Rs)",exp:"Expense Refund (Rs)",offer:"Send my price",accept:"Accept",recon:"Reconsider",note:"Short note",doing:"Doing",done:"Done and Check",pay:"Payments",appr:"Approved",redo:"Do It Again",payp:"Payment Please",paid:"Paid, Check Now",recv:"Received and Verified",nrecv:"Not Received",proof:"Attach payment proof",read:"I Have Read This",topay:"Still to Pay",vpaid:"Verified Paid",lang:"اردو",none:"Nothing here yet",copy:"Invite code",bad:"Wrong username or password",lock:"Locked for 15 minutes",short:"Password must be 4 numbers",nocode:"Invalid invite code",full:"This role is full (max 5)",taken:"Username taken",need:"Photo needed",bill:"Bill amount (Rs)",wsum:"Share on WhatsApp",total:"Total",forgot:"Forgot password? Ask your admin for a reset link",reset:"Make reset link",confirm:"Are you sure?",del:"Delete work",theme:"Light / Dark",snd:"Sound and vibration",tour:"Camera and microphone: for photos and voice. Notifications: for updates. Critical alarm: rings until you tap I Have Read This."},
+ur:{ask:"پوچھیں",new:"نیا کام",home:"کام",bell:"گھنٹی",acc:"حساب کتاب",set:"سیٹنگز",in:"سائن ان",up:"سائن اپ",out:"سائن آؤٹ",name:"پورا نام",email:"ای میل",wa:"واٹس ایپ +92...",user:"یوزر نیم",pass:"پاس ورڈ (4 ہندسے)",role:"کردار",code:"فیملی کوڈ (خالی چھوڑیں تو نئی فیملی بنے گی)",orderer:"Orderer / کام کروانے والے",doer:"Doer / کام کرنے والے",title:"کام کیا ہے؟",type:"قسم",pri:"ترجیح",due:"آخری وقت",rep:"دہرائیں",photo:"لائیو تصویر لیں",fee:"کام کی اجرت (Rs)",exp:"خرچ کی واپسی (Rs)",offer:"میری قیمت بھیجیں",accept:"قبول",recon:"دوبارہ سوچیں",note:"مختصر نوٹ",doing:"کر رہا ہوں",done:"ہو گیا، چیک کریں",pay:"ادائیگیاں",appr:"منظور",redo:"دوبارہ کریں",payp:"ادائیگی کریں",paid:"ادا کر دیا، چیک کریں",recv:"مل گئے",nrecv:"نہیں ملے",proof:"ادائیگی کا ثبوت لگائیں",read:"میں نے پڑھ لیا",topay:"ادا کرنا باقی",vpaid:"تصدیق شدہ ادائیگی",lang:"English",none:"ابھی کچھ نہیں",copy:"فیملی کوڈ",bad:"غلط یوزر نیم یا پاس ورڈ",lock:"15 منٹ کے لیے بند",short:"پاس ورڈ 4 هندسوں کا ہو",nocode:"کوڈ غلط ہے",full:"یہ کردار بھر چکا (زیادہ سے زیادہ 5)",taken:"یوزر نیم لیا جا چکا",need:"تصویر ضروری ہے",bill:"بل کی رقم (Rs)",wsum:"واٹس ایپ پر بھیجیں",total:"کل",forgot:"پاس ورڈ بھول گئے؟ ایڈمن سے لنک مانگیں",reset:"ری سیٹ لنک بنائیں",confirm:"کیا آپ کو یقین ہے؟",del:"کام مٹائیں",theme:"روشن / تاریک",snd:"آواز اور وائبریشن",tour:"کیمرہ اور مائیک: تصویر اور آواز کے لیے۔ نوٹیفکیشن: اپ ڈیٹ کے لیے۔ کریٹیکل الارم: جب تک میں نے پڑھ لیا نہ دبائیں بجتا رہے گا۔"}};
+const TYPES=["Grocery","Repair","Food","Bills","Cleaning","Other"],PRI=["Critical","Urgent","Normal"];
+let S={users:[],works:[],notes:[],meta:[],voice:[],fam:null,cfg:JSON.parse(localStorage.khgc||'{"lang":"en","theme":"dark","snd":1}')};
+let me=null,myId=null,asId=null,fails=0,lockT=0,cred=null,credLoaded=0,authed=false,scr=null,accId=null,db=null,view='home',cur=null,last={},ready=0;
+const COL=['users','works','notes','meta','voice'],cl=x=>JSON.parse(JSON.stringify(x));
+function save(){localStorage.khgc=JSON.stringify(S.cfg);if(!db)return;
+COL.forEach(c=>{const ids=new Set(S[c].map(x=>x.id));
+S[c].forEach(x=>{const k=c+'/'+x.id,j=JSON.stringify(x);if(last[k]!==j){last[k]=j;db.doc(k).set(JSON.parse(j)).catch(()=>{})}});
+Object.keys(last).filter(k=>k.startsWith(c+'/')&&!ids.has(k.slice(c.length+1))).forEach(k=>{delete last[k];db.doc(k).delete().catch(()=>{})})})}
+function authView(){const first=!S.fam;$('#app').innerHTML=head()+`<div class="card"><input id=n placeholder="${t('name')}"><input id=w placeholder="${t('wa')}" inputmode=tel><input id=u placeholder="${t('user')}" autocapitalize=none><div class=row><input id=p1 type=password inputmode=numeric maxlength=4 placeholder="${t('pass')}"><button type=button class=s id=eye style="flex:0 0 56px;margin:6px 0;padding:0">👁</button></div><input id=p2 type=password inputmode=numeric maxlength=4 placeholder="${S.cfg.lang==='ur'?'پاس ورڈ دوبارہ لکھیں':'Confirm password'}"><select id=r><option value=orderer>${t('orderer')}</option><option value=doer>${t('doer')}</option></select><input id=c placeholder="${t('code')}"><label class=mut style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id=kp type=checkbox checked style="width:auto;margin:0"> Keep me signed in / سائن ان رکھیں</label><button id=go>${t('up')}</button><button class=s id=lg>${t('lang')}</button></div>`;
+$('#u').oninput=e=>e.target.value=e.target.value.toLowerCase().replace(/\s/g,'');$('#eye').onclick=()=>['p1','p2'].forEach(i=>{const e=$('#'+i);e.type=e.type==='password'?'text':'password'});$('#lg').onclick=()=>{S.cfg.lang=S.cfg.lang==='en'?'ur':'en';save();apply();authView()};
+$('#go').onclick=async()=>{const nm=$('#n').value.trim(),u=$('#u').value.trim().toLowerCase(),p=$('#p1').value;if(!nm||!u)return alert('Enter name and username / نام اور یوزر نیم لکھیں');if(!/^\d{4}$/.test(p))return alert(t('short'));if(p!==$('#p2').value)return alert(S.cfg.lang==='ur'?'پاس ورڈ میل نہیں کھاتے':'Passwords do not match');if(S.users.some(x=>x.user===u))return alert(t('taken'));const s=Math.random().toString(36).slice(2),h=await sha(s+p);
+const cd=($('#c').value||'').trim().toUpperCase();
+try{const mm=await fs.doc('members/'+fa.currentUser.uid).get();if(!mm.exists)await fs.doc('members/'+fa.currentUser.uid).set({code:cd})}catch(e){return alert('Wrong invite code, or a family already exists / کوڈ غلط ہے')}
+if(cd){for(let i=0;i<25&&!S.fam;i++)await sleep(300)}
+if(S.fam){if(($('#c').value||'').trim().toUpperCase()!==S.fam.code)return alert(t('nocode'));if(S.users.filter(x=>x.role===$('#r').value).length>=5)return alert(t('full'))}
+else{S.fam={id:'fam',code:Math.random().toString(36).slice(2,8).toUpperCase()};S.meta=[S.fam]}
+accId='a'+Date.now();me={id:accId,own:myId,name:nm,wa:$('#w').value,role:$('#r').value,admin:!S.users.length,tour:1,user:u};cred={u,h,s};await db.doc(cp(accId)).set(cred);keep(h);authed=true;scr=null;S.users.push(me);save();render()}}
+const save0=0,vis=w=>!me||me.admin||me.role==='orderer'||!w.to||w.to===me.id,BTN='ask,offer,accept,recon,doing,done,pay,appr,redo,paid,recv,nrecv,proof,read,wsum,del,theme,snd,out,in,up,save,forgot2,photo,copy'.split(','),t=k=>BTN.includes(k)?L.en[k]+' / '+L.ur[k]:(L[S.cfg.lang][k]||k),$=s=>document.querySelector(s);
+const fmt=n=>'Rs '+(+n||0).toLocaleString('en-PK'),now=()=>new Date().toLocaleString('en-GB');
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function notify(to,msg,wid){S.users.filter(u=>u.id!==me.id&&(to==='all'||u.role===to||u.id===to)).forEach(u=>S.notes.push({id:'n'+Date.now()+Math.floor(Math.random()*1e6),to:u.id,msg,wid,read:0,t:now()}))}
+function apply(){document.documentElement.dataset.theme=S.cfg.theme;document.documentElement.dir=S.cfg.lang==='ur'?'rtl':'ltr';document.body.className=S.cfg.lang==='ur'?'ur':''}
+function photo(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');
+i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,560/im.width);c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
+x.font=Math.max(14,c.width/28)+'px sans-serif';x.fillStyle='#FACC15';x.strokeStyle='#000';x.lineWidth=3;const s=now();x.strokeText(s,10,c.height-12);x.fillText(s,10,c.height-12);cb(c.toDataURL('image/jpeg',.5))};im.src=URL.createObjectURL(f)};i.click()}
+function gallery(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,560/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.5))};im.src=r.result};r.readAsDataURL(i.files[0])};i.click()}
+function beep(){if(!S.cfg.snd)return;try{const a=new AudioContext(),o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();setTimeout(()=>o.stop(),600)}catch(e){}navigator.vibrate&&navigator.vibrate([400,200,400])}
+let alarmT;function checkAlarm(){if(!me||me.role!=='doer')return;const w=S.works.find(w=>w.pri==='Critical'&&w.status==='asked'&&!w.readBy&&vis(w));
+if(!w||$('#alarm'))return;$('#ov').innerHTML=`<div id="alarm"><h1>🚨 ${esc(w.title)}</h1><p>${t('pri')}: Critical</p><button id="rd">${t('read')}</button></div>`;beep();alarmT=setInterval(beep,30000);
+$('#rd').onclick=()=>{clearInterval(alarmT);w.readBy=me.name+' '+now();w.log.push('Read by '+w.readBy);notify('orderer','Read by '+me.name,w.id);save();$('#ov').innerHTML='';render()}}
+function head(){return `<div class="row" style="align-items:center"><h2>🏠✔ KaamHoGaya</h2><button data-share style="flex:0 0 52px;width:52px;margin:0;padding:10px">📤</button></div>`}
+Object.assign(L.en,{newpass:'New password (4 numbers)',save:'Save',forgot2:'Forgot password',waitap:'Waiting for admin approval',rq:'Password reset request:',ok2:'Reset approved. Set a new password.'});
+Object.assign(L.ur,{newpass:'نیا پاس ورڈ (4 ہندسے)',save:'محفوظ کریں',forgot2:'پاس ورڈ بھول گئے',waitap:'ایڈمن کی منظوری کا انتظار',rq:'پاس ورڈ ری سیٹ کی درخواست:',ok2:'منظوری مل گئی۔ نیا پاس ورڈ لگائیں۔'});
+function lockView(){const r=S.users.find(x=>x.id===accId),setup=!cred,ok=!!r.resetOk,path=cp(accId);
+$('#app').innerHTML=head()+`<div class="card"><h3>${esc(r.name)}</h3>${ok?`<p class=mut>${t('ok2')}</p>`:''}<input id=lu placeholder="${t('user')}" value="${esc(r.user||'')}" autocapitalize=none><div class=row><input id=lp type=password inputmode=numeric maxlength=4 placeholder="${t(setup||ok?'newpass':'pass')}"><button type=button class=s id=eye style="flex:0 0 56px;margin:6px 0;padding:0">👁</button></div>${setup||ok?`<input id=lp2 type=password inputmode=numeric maxlength=4 placeholder="${S.cfg.lang==='ur'?'پاس ورڈ دوبارہ لکھیں':'Confirm password'}">`:''}<label class=mut style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id=kp type=checkbox checked style="width:auto;margin:0"> Keep me signed in / سائن ان رکھیں</label><button id=lgo>${t(setup||ok?'save':'in')}</button>${!setup&&!ok?`<button class=s id=fg>${t('forgot2')}</button>${r.resetReq?`<p class=mut>${t('waitap')}</p>`:''}`:''}<button class=s id=lg>${t('lang')}</button></div>`;
+$('#lg').onclick=()=>{S.cfg.lang=S.cfg.lang==='en'?'ur':'en';save();apply();lockView()};
+$('#lu').oninput=e=>e.target.value=e.target.value.toLowerCase().replace(/\s/g,'');$('#eye').onclick=()=>{const v=$('#lp').type==='password'?'text':'password';$('#lp').type=v;if($('#lp2'))$('#lp2').type=v};if($('#fg'))$('#fg').onclick=()=>{if(r.admin){r.resetOk=1}else{r.resetReq=1;const ad=S.users.find(x=>x.admin);if(ad)S.notes.push({id:'n'+Date.now(),to:ad.id,msg:t('rq')+' '+r.name,wid:'',read:0,t:now(),reset:r.id})}save();render()};
+$('#lgo').onclick=async()=>{const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;if(Date.now()<lockT)return alert(t('lock'));
+if(setup||ok){if(!/^\d{4}$/.test(p))return alert(t('short'));if(p!==$('#lp2').value)return alert(S.cfg.lang==='ur'?'پاس ورڈ میل نہیں کھاتے':'Passwords do not match');if(!u)return;if(S.users.some(x=>x.id!==myId&&x.user===u))return alert(t('taken'));
+const s=Math.random().toString(36).slice(2),h=await sha(s+p);cred={u,h,s};await db.doc(path).set(cred);r.user=u;r.resetOk=0;r.resetReq=0;save();keep(h);authed=true;return render()}
+if(u!==cred.u||await sha(cred.s+p)!==cred.h){if(++fails>=5){lockT=Date.now()+9e5;fails=0}return alert(t('bad'))}
+fails=0;keep(cred.h);authed=true;render()}}
+let mr=null,chunks=[],tm=0;
+async function recToggle(btn,cb){if(mr&&mr.state==='recording'){mr.stop();return}
+try{const st=await navigator.mediaDevices.getUserMedia({audio:true});btn.dataset.l=btn.textContent;mr=new MediaRecorder(st,{audioBitsPerSecond:16000});chunks=[];
+mr.ondataavailable=e=>chunks.push(e.data);
+mr.onstop=()=>{clearTimeout(tm);st.getTracks().forEach(x=>x.stop());const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(new Blob(chunks,{type:mr.mimeType||'audio/webm'}));btn.textContent=btn.dataset.l};
+mr.start();btn.textContent='⏹ Stop / روکیں';tm=setTimeout(()=>{if(mr.state==='recording')mr.stop()},30000)}catch(e){alert('Microphone not allowed / مائیک کی اجازت نہیں')}}
+function landing(){if(scr==='pick')return pickView();$('#app').innerHTML=head()+`<div class="card"><h3 style="text-align:center">${S.cfg.lang==='ur'?'خوش آمدید':'Welcome'}</h3><button id=li>${t('in')}</button><button class=s id=su>${t('up')}</button><button class=s id=lg>${t('lang')}</button></div>`;
+$('#lg').onclick=()=>{S.cfg.lang=S.cfg.lang==='en'?'ur':'en';save();apply();landing()};
+$('#li').onclick=()=>{if(!mine().length)return alert('No account yet. Please Sign Up. / ابھی اکاؤنٹ نہیں۔ سائن اپ کریں۔');scr='pick';render()};
+$('#su').onclick=()=>{scr='up';render()}}
+const mine=()=>S.users.filter(u=>u.own===myId||u.id===myId),cp=id=>'data/users/'+myId+(id===myId?'/cred':'/c_'+id);
+function pickView(){$('#app').innerHTML=head()+`<h3>Choose account / اکاؤنٹ منتخب کریں</h3>`+mine().map(u=>`<button data-pk=${u.id}>${esc(u.name)} · ${t(u.role)}</button>`).join('')+`<button class=s id=bk3>←</button>`;
+$('#bk3').onclick=()=>{scr=null;render()};
+document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=async()=>{accId=b.dataset.pk;me=S.users.find(u=>u.id===accId);cred=null;try{const cs=await db.doc(cp(accId)).get();cred=cs.exists?cl(cs.data()):null}catch(e){}scr='in';render()})}
+function keep(h){localStorage.removeItem('khgp');sessionStorage.removeItem('khgp');localStorage.khgacc=accId;($('#kp')&&!$('#kp').checked?sessionStorage:localStorage).khgp=h}
+function toast(m){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:12px;right:12px;bottom:96px;background:#DC2626;color:#fff;padding:14px;border-radius:12px;z-index:99;text-align:center;font-weight:700';document.body.appendChild(d)}d.textContent=m;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,4000)}
+const pend={};window.alert=toast;
+window.confirm=()=>{const el=window.event&&window.event.target,k=el&&(el.id||(el.dataset&&el.dataset.rs))||'x';if(pend[k]&&Date.now()-pend[k]<4000){setTimeout(()=>delete pend[k],0);return true}pend[k]=Date.now();toast('Tap again to confirm / دوبارہ دبائیں');return false};
+document.addEventListener('click',e=>{if(!e.target.closest('[data-share]'))return;const u=location.href.split('#')[0],m='KaamHoGaya - join our family app / ہماری فیملی ایپ میں شامل ہوں'+(me&&me.admin&&S.fam?'\nInvite code: '+S.fam.code:'')+'\n'+u;
+if(navigator.share)navigator.share({title:'KaamHoGaya',text:m}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(m))});
+function authViewOld(mode){mode=mode||'in';$('#app').innerHTML=head()+`<div class="card">
+${mode==='up'?`<input id=n placeholder="${t('name')}"><input id=e placeholder="${t('email')}" type=email><input id=w placeholder="${t('wa')}" inputmode=tel>`:''}
+<input id=u placeholder="${t('user')}" autocapitalize=none><input id=p type=password placeholder="${t('pass')}">
+${mode==='up'?`<select id=r><option value=orderer>${t('orderer')}</option><option value=doer>${t('doer')}</option></select><input id=c placeholder="${t('code')}">`:''}
+<button id=go>${t(mode)}</button><button class=s id=sw>${t(mode==='in'?'up':'in')}</button>${mode==='in'?`<p class=mut>${t('forgot')}</p>`:''}<button class=s id=lg>${t('lang')}</button></div>`;
+$('#lg').onclick=()=>{S.cfg.lang=S.cfg.lang==='en'?'ur':'en';save();apply();authView(mode)};$('#sw').onclick=()=>authView(mode==='in'?'up':'in');
+$('#go').onclick=async()=>{const u=$('#u').value.trim().toLowerCase(),p=$('#p').value;
+if(mode==='in'){if(Date.now()<lockT)return alert(t('lock'));const x=S.users.find(x=>x.user===u);
+if(!x||x.h!==await sha(p)){if(++fails>=5){lockT=Date.now()+9e5;fails=0}return alert(t('bad'))}fails=0;me=x;localStorage.khgs=JSON.stringify(me);view='home';return render()}
+if(p.length<8)return alert(t('short'));if(S.users.some(x=>x.user===u))return alert(t('taken'));
+const code=$('#c').value.trim().toUpperCase();let admin=false;
+if(!code){if(S.fam)return alert(t('nocode'));S.fam={code:Math.random().toString(36).slice(2,8).toUpperCase()};admin=true}
+else if(code!==S.fam?.code)return alert(t('nocode'));else if(S.users.length>=4)return alert(t('full'));
+me={id:'u'+Date.now(),name:$('#n').value||u,email:$('#e').value,wa:$('#w').value,user:u,h:await sha(p),role:$('#r').value,admin,tour:1};
+S.users.push(me);save();localStorage.khgs=JSON.stringify(me);view='home';render()}}
+function nav(){const un=S.notes.filter(n=>n.to===me.id&&!n.read).length;
+return `<nav>${[['home','🏠',t('home')],['new','➕',t('new')],['bell','🔔'+(un?` <span class=badge>${un}</span>`:''),t('bell')],['acc','💰',t('acc')],['set','⚙️',t('set')]].filter(x=>!(x[0]==='new'&&me.role!=='orderer'&&!me.admin)).map(x=>`<button class="${view===x[0]?'on':''}" data-v=${x[0]}>${x[1]}<br>${x[2]}</button>`).join('')}</nav>`}
+function card(w){return `<div class=card data-w=${w.id}><span class="tag ${w.pri}">${w.pri}</span> <span class=tag>${w.type}</span> <span class=tag>${w.status}</span>${w.to?` <span class=tag>→ ${esc((S.users.find(u=>u.id===w.to)||{}).name||'')}</span>`:''}${w.redo?` <span class="tag Critical">REDO #${w.redo}</span>`:''}<h3 style="margin:8px 0 2px">${esc(w.title)}</h3><div class=mut>${w.due?esc(w.due)+' · ':''}${w.fee?fmt(+w.fee+ +w.exp):''}</div></div>`}
+function listView(){const o={Critical:0,Urgent:1,Normal:2},ws=S.works.filter(w=>w.status!=='closed'&&vis(w)).sort((a,b)=>o[a.pri]-o[b.pri]);
+return head()+`<div class="card mut">📲 ${S.cfg.lang==='ur'?'ایپ کی طرح استعمال کریں: براؤزر مینو ← ہوم اسکرین پر شامل کریں':'Use like an app: browser menu → Add to Home screen'}</div>`+(ws.length?ws.map(card).join(''):`<p class=mut>${t('none')}</p>`)+`<h3>✔</h3>`+S.works.filter(w=>w.status==='closed'&&vis(w)).map(card).join('')}
+function newView(){return head()+`<div class=card><input id=ti placeholder="${t('title')}"><select id=ty>${TYPES.map(x=>`<option>${x}</option>`).join('')}</select>
+<select id=pr>${PRI.slice().reverse().map(x=>`<option>${x}</option>`).join('')}</select><select id=as><option value="">Assign to: Anyone / کام کرنے والے: کوئی بھی</option>${S.users.filter(u=>u.role==='doer').map(u=>`<option value=${u.id}>${esc(u.name)}</option>`).join('')}</select><input id=du type=datetime-local>
+<select id=rp><option>None</option><option>Daily</option><option>Weekly</option><option>Monthly</option></select>
+<div id=ex></div><button class=s id=ph>📷 ${t('photo')}</button><button class=s id=rn type=button>🎤 Voice note / آواز کا پیغام</button><img id=pv class=p hidden><button id=ask>${t('ask')}</button></div>`}
+function bindNew(){let ph=null,vn=null;$('#rn').onclick=()=>recToggle($('#rn'),d=>{vn=d;$('#rn').textContent='✔ 🎤'});const ex=()=>{const ty=$('#ty').value;$('#ex').innerHTML=ty==='Grocery'?`<textarea id=ls placeholder="milk x2&#10;eggs x12"></textarea>`:ty==='Food'?`<input id=dish placeholder="Dish"><input id=ppl type=number placeholder="People"><input id=prep placeholder="Prep time">`:ty==='Bills'?`<input id=bam type=number placeholder="${t('bill')}">`:''};ex();$('#ty').onchange=ex;
+$('#ph').onclick=()=>photo(d=>{ph=d;$('#pv').src=d;$('#pv').hidden=0});
+$('#ask').onclick=()=>{const ty=$('#ty').value,ti=$('#ti').value.trim();if(!ti)return;const bill=ty==='Bills',w={id:'w'+Date.now(),title:ti,type:ty,pri:$('#pr').value,due:$('#du').value,rep:$('#rp').value,photo:ph,by:me.id,byName:me.name,to:$('#as').value,status:'asked',fee:0,exp:0,redo:0,log:['Asked '+now()+' by '+me.name]};
+if(ty==='Grocery')w.list=($('#ls').value||'').split('\n').filter(Boolean).map(x=>({x,ok:0}));if(ty==='Food')w.food={dish:$('#dish').value,ppl:$('#ppl').value,prep:$('#prep').value};
+if(bill){w.fee=+$('#bam').value||0;w.status='accepted';w.log.push('Bill accepted')}
+S.works.push(w);if(vn)S.voice.push({id:'v'+Date.now(),wid:w.id,by:me.id,name:me.name,t:now(),d:vn});notify(w.to||'doer',(bill?'Bill: ':'New work: ')+ti,w.id);save();view='home';render()}}
+function detailView(w){const isO=me.role==='orderer'||me.admin,isD=me.role==='doer'||me.admin,s=w.status;let a='';
+const inp=(id,ph)=>`<input id=${id} placeholder="${ph}">`;
+if(isD&&s==='asked')a=`<input id=f type=number placeholder="${t('fee')}"><input id=x type=number placeholder="${t('exp')}"><button id=a1>${t('offer')}</button>`;
+if(isO&&s==='quoted')a=`<p><b>${t('fee')}:</b> ${fmt(w.fee)} · <b>${t('exp')}:</b> ${fmt(w.exp)}</p><button id=a2>${t('accept')}</button>${inp('nt',t('note'))}<button class=s id=a3>${t('recon')}</button>`;
+if(isD&&(s==='accepted'||s==='doing'))a=`<button id=a4>${t('doing')}</button><button id=a5>${t('done')}</button><button class=s id=a6>${t('pay')}</button>`;
+if(isO&&s==='review')a=`<button id=a7>${t('appr')}</button>${inp('nt',t('note'))}<button class=s id=a8>${t('redo')}</button>`;
+if(isO&&s==='approved')a=`<h3>${t('payp')}: ${fmt(+w.fee+ +w.exp)}</h3><button class=s id=a9>📎 ${t('proof')}</button><button id=a10>${t('paid')}</button>`;
+if(isD&&s==='paid')a=`<button id=a11>${t('recv')}</button>${inp('nt',t('note'))}<button class=s id=a12>${t('nrecv')}</button>`;
+return `<button class=s id=bk>←</button>${card(w)}${w.photo?`<img class=p src="${w.photo}">`:''}
+${w.list?w.list.map((l,i)=>`<label class=card style="display:block"><input type=checkbox style="width:auto" data-c=${i} ${l.ok?'checked':''}> ${esc(l.x)}</label>`).join(''):''}
+${w.food?`<p>${esc(w.food.dish)} · ${esc(w.food.ppl)} · ${esc(w.food.prep)}</p>`:''}
+${w.done?`<img class=p src="${w.done}">`:''}${w.proof?`<img class=p src="${w.proof}">`:''}
+<div class=card>${a}</div><div class="card"><b>🎤 Voice / آواز</b>${S.voice.filter(v=>v.wid===w.id).map(v=>`<div class=mut>${esc(v.name)} · ${esc(v.t)}</div><audio controls preload=none src="${v.d}" style="width:100%"></audio>`).join('')}<button class=s id=rec>🎤 Record / ریکارڈ</button></div><div class="card mut">${w.log.map(esc).join('<br>')}</div>
+${me.admin?`<button class=d id=dl>${t('del')}</button>`:''}`}
+function bindDetail(w){const go=(st,msg,to,note)=>{w.status=st;w.log.push(msg+' '+now()+' - '+me.name+(note?': '+note:''));notify(to,msg+': '+w.title,w.id);save();render()},g=id=>$('#'+id),nt=()=>g('nt')?.value||'';
+g('bk').onclick=()=>{cur=null;render()};if(g('rec'))g('rec').onclick=()=>recToggle(g('rec'),d=>{S.voice.push({id:'v'+Date.now(),wid:w.id,by:me.id,name:me.name,t:now(),d});notify(me.role==='doer'?w.by:(w.to||'doer'),'🎤 '+w.title,w.id);save();render()});document.querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{w.list[c.dataset.c].ok=c.checked?1:0;save()});
+if(g('dl'))g('dl').onclick=()=>{if(confirm(t('confirm'))&&confirm(t('confirm'))){S.works=S.works.filter(x=>x!==w);S.voice=S.voice.filter(v=>v.wid!==w.id);cur=null;save();render()}};
+if(g('a1'))g('a1').onclick=()=>{w.fee=+g('f').value||0;w.exp=+g('x').value||0;if(!w.to)w.to=me.id;go('quoted','Price offered',  'orderer')};
+if(g('a2'))g('a2').onclick=()=>go('accepted','Accepted','doer');if(g('a3'))g('a3').onclick=()=>go('asked','Reconsider','doer',nt());
+if(g('a4'))g('a4').onclick=()=>go('doing','Doing','orderer');
+if(g('a5'))g('a5').onclick=()=>photo(d=>{w.done=d;go('review','Done and Check','orderer')});
+if(g('a6'))g('a6').onclick=()=>alert(fmt(+w.fee+ +w.exp));
+if(g('a7'))g('a7').onclick=()=>go('approved','Approved','doer');if(g('a8'))g('a8').onclick=()=>{w.redo++;w.done=null;go('accepted','Do it again','doer',nt())};
+if(g('a9'))g('a9').onclick=()=>gallery(d=>{w.proof=d;save();render()});
+if(g('a10'))g('a10').onclick=()=>{if(!w.proof)return alert(t('need'));go('paid','Paid, check now','doer')};
+if(g('a11'))g('a11').onclick=()=>{w.log.push('Closed');go('closed','Received and verified','orderer');if(w.rep&&w.rep!=='None'){const d=w.due?new Date(w.due):new Date();d.setDate(d.getDate()+(w.rep==='Daily'?1:w.rep==='Weekly'?7:30));S.works.push({...w,id:'w'+Date.now(),status:'asked',due:d.toISOString().slice(0,16),photo:null,done:null,proof:null,redo:0,fee:0,exp:0,readBy:null,log:['Repeat of '+w.title]});save();render()}};
+if(g('a12'))g('a12').onclick=()=>go('approved','Not received','orderer',nt())}
+function bellView(){const ns=S.notes.filter(n=>n.to===me.id).reverse();ns.forEach(n=>n.read=1);save();return head()+(ns.length?ns.map(n=>`<div class=card data-w=${n.wid}>${esc(n.msg)}<div class=mut>${n.t}</div>${n.reset?`<button data-ap=${n.reset}>${t('accept')}</button>`:''}</div>`).join(''):`<p class=mut>${t('none')}</p>`)}
+function accView(){const ws=S.works.filter(w=>(w.fee||w.exp)&&vis(w)),tot=w=>+w.fee+ +w.exp,pend=ws.filter(w=>w.status!=='closed'&&['approved','paid'].includes(w.status)),ok=ws.filter(w=>w.status==='closed'),sum=a=>a.reduce((s,w)=>s+tot(w),0);
+const sm=`KaamHoGaya\n${t('topay')}: ${fmt(sum(pend))}\n${t('vpaid')}: ${fmt(sum(ok))}`;window._sm=sm;
+return head()+`<div class=card><b>${t('topay')}</b><h2 style="color:var(--r)">${fmt(sum(pend))}</h2><b>${t('vpaid')}</b><h2 style="color:var(--g)">${fmt(sum(ok))}</h2></div>`+ws.map(w=>`<div class=card>${esc(w.title)}<br><span class=mut>${t('fee')}: ${fmt(w.fee)} · ${t('exp')}: ${fmt(w.exp)} · ${w.status}</span>${w.proof?`<br><img src="${w.proof}" style="height:48px;border-radius:8px">`:''}</div>`).join('')+`<button id=wsb>${t('wsum')}</button>`}
+function setView(){return head()+`<div class=card><b>${esc(me.name)}</b> · ${t(me.role)}${me.admin?` · Admin<br>${t('copy')}: <b>${S.fam.code}</b>`:''}</div>
+<button class=s id=lg>${t('lang')}</button><button data-share>📤 Share / شیئر</button><button class=s id=so>${t('out')}</button><button class=s id=th>${t('theme')}</button><button class=s id=sn>${t('snd')}: ${S.cfg.snd?'ON':'OFF'}</button>
+${me.admin?`<div class=card><button class=s id=rc>↻ ${t('copy')}</button>${S.users.filter(u=>u.id!==me.id).map(u=>`<div class=row><button class=s data-as=${u.id}>👁 ${esc(u.name)}</button><button class=d data-rs=${u.id}>✕</button></div>`).join('')}</div>`:''}
+<button class=s id=ex>Export JSON / ڈیٹا ڈاؤن لوڈ</button>`}
+function render(){apply();if(scr==='up'){$('#ov').innerHTML='';return authView()}if(!me){$('#ov').innerHTML='';return scr==='up'?authView():landing()}if(!asId&&!authed){$('#ov').innerHTML='';return scr==='in'?lockView():landing()}
+let h,w=S.works.find(x=>x.id===cur);if(w)h=detailView(w);else h=({home:listView,new:newView,bell:bellView,acc:accView,set:setView}[view])();
+$('#app').innerHTML=(asId?`<button class=d id=bk2>👁 ${esc(me.name)} ✕</button>`:'')+h+nav();if(asId)$('#bk2').onclick=()=>{asId=null;me=S.users.find(u=>u.id===myId);view='set';render()};
+document.querySelectorAll('nav [data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;cur=null;render()});
+document.querySelectorAll('[data-w]').forEach(c=>c.onclick=()=>{cur=c.dataset.w;render()});document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=e=>{e.stopPropagation();const u=S.users.find(x=>x.id===b.dataset.ap);if(!u)return;u.resetOk=1;u.resetReq=0;S.notes=S.notes.filter(n=>n.reset!==u.id);S.notes.push({id:'n'+Date.now(),to:u.id,msg:'Reset approved',wid:'',read:0,t:now()});save();render()});
+if(w)bindDetail(w);if(view==='new'&&!w)bindNew();
+if(view==='acc'&&$('#wsb'))$('#wsb').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(window._sm));
+if(view==='set'&&!w){$('#lg').onclick=()=>{S.cfg.lang=S.cfg.lang==='en'?'ur':'en';save();render()};$('#so').onclick=()=>{authed=false;scr=null;asId=null;accId=null;me=null;cred=null;localStorage.removeItem('khgacc');localStorage.removeItem('khgp');sessionStorage.removeItem('khgp');render()};$('#th').onclick=()=>{S.cfg.theme=S.cfg.theme==='dark'?'light':'dark';save();render()};$('#sn').onclick=()=>{S.cfg.snd=S.cfg.snd?0:1;save();render()};
+
+$('#ex').onclick=()=>{const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(S));a.download='kaamhogaya.json';a.click()};
+document.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>{asId=b.dataset.as;me=S.users.find(u=>u.id===asId);view='home';render()});document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{if(confirm(t('confirm'))&&confirm(t('confirm'))){S.users=S.users.filter(u=>u.id!==b.dataset.rs);save();render()}});if($('#rc'))$('#rc').onclick=()=>{if(confirm(t('confirm'))){S.fam.code=Math.random().toString(36).slice(2,8).toUpperCase();S.meta=[S.fam];save();render()}}}
+if(me.tour&&!asId){me.tour=0;S.users.find(u=>u.id===me.id).tour=0;save();localStorage.khgs=JSON.stringify(me);alert(t('tour'))}
+checkAlarm()}
+$('#app').innerHTML='<p style="padding:20px">...</p>';
+(async()=>{const u=await claude.use('user');db=await claude.use('db');
+if(!u||!db){$('#app').innerHTML='<div class=card><h2>Sign up or sign in to Claude (free), then open this link again</h2></div>';return}
+myId=await u.id();accId=localStorage.khgacc||myId;try{const cs=await db.doc(cp(accId)).get();cred=cs.exists?cl(cs.data()):null}catch(e){}credLoaded=1;authed=!!cred&&(localStorage.khgp===cred.h||sessionStorage.khgp===cred.h);
+setTimeout(()=>{if(ready!==31){ready=31;render()}},7000);COL.forEach((c,i)=>db.collection(c).onSnapshot(sn=>{S[c]=sn.docs.map(d=>cl(d.data()));
+Object.keys(last).filter(k=>k.startsWith(c+'/')).forEach(k=>delete last[k]);S[c].forEach(x=>last[c+'/'+x.id]=JSON.stringify(x));
+S.fam=S.meta[0]||null;me=S.users.find(x=>x.id===(asId||accId))||null;ready|=(sn.metadata&&sn.metadata.fromCache)?0:1<<i;
+if(ready===31&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()}))})();
+</script></body></html>
